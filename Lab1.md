@@ -159,6 +159,19 @@ hadoop jar hadoop-example-1.0.2.jar wordcount input output
 ```
 hadoop dfs -cat output/*
 ```
+
+程序运行状态：
+
+![](http://a2.qpic.cn/psb?/V13YH7W402XUsU/JXzxi4Q0sJXKKcpL*.FRLZETI4rI..j2dqtBQqNDzHs!/m/dHEBAAAAAAAAnull&bo=AwWAAgAAAAAFB6A!&rf=photolist&t=5)
+
+![]
+(http://a1.qpic.cn/psb?/V13YH7W402XUsU/ptwhAHYqRh3zac19dKutDPM4.2vyGUQ.WI.1ijAkBIQ!/m/dHABAAAAAAAAnull&bo=ZgQZAQAAAAABB1o!&rf=photolist&t=5)
+
+程序运行时的输出：
+
+![]
+(http://a1.qpic.cn/psb?/V13YH7W402XUsU/U0mMVq3IMnqduVRwqhJcmCJlAPTAl822tszVRr7voIw!/m/dOQAAAAAAAAAnull&bo=YATZAAAAAAABB50!&rf=photolist&t=5)
+
 ###8.关闭hadoop
 ```
 stop-all.sh
@@ -191,4 +204,3 @@ http://blog.pureisle.net/archives/1687.html
 http://blog.sina.com.cn/s/blog_9eaf28f90102uxlk.html
 ###hdfs常用命令：
 http://blog.sina.com.cn/s/blog_67331d610102v3wl.html
-

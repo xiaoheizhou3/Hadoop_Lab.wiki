@@ -23,11 +23,11 @@ Java:http://www.oracle.com/technetwork/java/javase/downloads/jdk8-downloads-2133
 
 ####<2>生成公钥
 
-	ssh-keygen  -t  rsa -P '' -f  ~/.ssh/id_rsa
+	ssh-keygen  -t  dsa -P '' -f  ~/.ssh/id_dsa
 
 ####<3>授权
 
-	cat  ~/.ssh/id_rsa.pub  >>  ~/.ssh/authorized_keys
+	cat  ~/.ssh/id_dsa.pub  >>  ~/.ssh/authorized_keys
 
 >此处可以通过`ssh localhost`命令来验证配置ssh是否成功
 

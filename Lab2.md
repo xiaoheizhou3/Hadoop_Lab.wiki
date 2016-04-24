@@ -250,6 +250,7 @@ public class InvertedIndexer {
 			Configuration conf = new Configuration();
 			DistributedCache.addCacheFile(new URI("hdfs://localhost:9000/user/xiaohei/stop_words.txt"), conf);
 			//URI是停词表在hdfs上的地址
+                      
                         Job job = new Job(conf, "invert index");
 			job.setJarByClass(InvertedIndexer.class);
 			

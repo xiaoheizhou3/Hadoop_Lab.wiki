@@ -286,11 +286,12 @@ hadoop fs -cat output/*
 
 6、在大数据集群平台上跑的截图：
 
-[job](http://a3.qpic.cn/psb?/V13YH7W402XUsU/*13RFXYNIhBbA4XuIrNwDPPA3P*b53v0w9nRHHI31Hs!/m/dAoBAAAAAAAAnull&bo=JwR3AAAAAAABB3Q!&rf=photolist&t=5)
+![](http://a3.qpic.cn/psb?/V13YH7W402XUsU/*13RFXYNIhBbA4XuIrNwDPPA3P*b53v0w9nRHHI31Hs!/m/dAoBAAAAAAAAnull&bo=JwR3AAAAAAABB3Q!&rf=photolist&t=5)
 
-[](http://a2.qpic.cn/psb?/V13YH7W402XUsU/7QJf0Ds0Ozc9QbEdJch7eQB9vXyT9nNrh90p8WeIAl4!/m/dHEBAAAAAAAAnull&bo=nATEAQAAAAABB30!&rf=photolist&t=5)
+![](http://a2.qpic.cn/psb?/V13YH7W402XUsU/7QJf0Ds0Ozc9QbEdJch7eQB9vXyT9nNrh90p8WeIAl4!/m/dHEBAAAAAAAAnull&bo=nATEAQAAAAABB30!&rf=photolist&t=5)
 
-[](http://a4.qpic.cn/psb?/V13YH7W402XUsU/X9JzXjxKoWRNGh7NIj*1EF29k.PPsPbl5N18fT6FYbQ!/m/dAsBAAAAAAAAnull&bo=lQQLAgAAAAABB7g!&rf=photolist&t=5)
+![](http://a4.qpic.cn/psb?/V13YH7W402XUsU/X9JzXjxKoWRNGh7NIj*1EF29k.PPsPbl5N18fT6FYbQ!/m/dAsBAAAAAAAAnull&bo=lQQLAgAAAAABB7g!&rf=photolist&t=5)
+
 ##inverted_index_term.jar文件下载：
 [InvertedIndexer](http://pan.baidu.com/s/1bXQRkM)
 

@@ -4,7 +4,7 @@
 #不带词频属性的倒排索引
 ##思路介绍
 这是最简单的倒排索引，简单来说，思路就是在map过程中得到word以及文档名和在文档中的偏移量（其出现位置相对于首地址的偏移）
-也就是<word,filename#offset>的格式；然后通过reduce过程将同一word所在的文档归到一起，最后产生<word,doc1#offset1;doc2#offset2...>
+也就是[word,filename#offset]的格式；然后通过reduce过程将同一word所在的文档归到一起，最后产生[word,doc1#offset1;doc2#offset2...]
 的格式。废话不多说，直接放代码。
 
 ##代码实现

@@ -94,18 +94,16 @@ public class InvertedIndexer {
 ##代码实现及相关注解
 
 ```
+package invertedindex;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
-import java.net.URI;
 import java.util.ArrayList;
-import java.util.Set;
 import java.util.StringTokenizer;
-import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.math.BigDecimal;
 
 import org.apache.hadoop.conf.Configuration;
-import org.apache.hadoop.filecache.DistributedCache;
 import org.apache.hadoop.fs.Path;
 import org.apache.hadoop.io.IntWritable;
 import org.apache.hadoop.io.Text;
@@ -120,48 +118,31 @@ import org.apache.hadoop.mapreduce.lib.partition.HashPartitioner;
 
 
 class InvertedIndexMapper extends Mapper<Object, Text, Text, IntWritable> {
-	private Set<String> stopwords;//停词表
-	private Path[] localFiles;
-	/*
-        setup函数是用来读取停词表文件
-        */
-	public void setup(Context context) throws IOException,InterruptedException{
-		stopwords = new TreeSet<String>();
-		Configuration configuration = context.getConfiguration();
-		localFiles = DistributedCache.getLocalCacheFiles(configuration);
-		for(int i = 0;i < localFiles.length;i++){
-			String line;
-			BufferedReader brBufferedReader = new BufferedReader(new FileReader(localFiles[i].toString()));
-			while((line = brBufferedReader.readLine()) != null){
-				StringTokenizer itrStringTokenizer = new StringTokenizer(line);
-				while(itrStringTokenizer.hasMoreTokens()){
-					stopwords.add(itrStringTokenizer.nextToken());
-				}
-			}
-			brBufferedReader.close();
-		}
+	
+	public static int getCharacterPosition(String string){
+	    Matcher slashMatcher = Pattern.compile("(\\.txt)|(\\.TXT)").matcher(string);
+	    if(slashMatcher.find()){
+	    	return slashMatcher.start();
+	    }
+	    return 0;
 	}
-	/*
-        map过程
-        */
+	
 	protected void map( Object key, Text value,Context context)
 			throws IOException,InterruptedException {
 		
 		FileSplit fileSplit = (FileSplit) context.getInputSplit();
-		String completeFileName = fileSplit.getPath().getName();//获得了完整的文件名
-		int dotIndex = completeFileName.indexOf(".");
-		String fileName = completeFileName.substring(0, dotIndex);//把文件名中的.txt.segmented去掉
+		String completeFileName = fileSplit.getPath().getName();
+		int dotIndex = getCharacterPosition(completeFileName);
+		String fileName = completeFileName.substring(0, dotIndex);
 		String tempString = new String();
 		String lineString = value.toString().toLowerCase();
 		StringTokenizer itrStringTokenizer = new StringTokenizer(lineString);
 		while(itrStringTokenizer.hasMoreTokens()){
 			tempString = itrStringTokenizer.nextToken();
-			if(!stopwords.contains(tempString)){//判断不属于停词表中的文件
-				Text word = new Text();
-				word.set(tempString + "#" + fileName);
-				context.write(word, new IntWritable(1));
-				System.out.println("map:"+word);
-			}
+			Text word = new Text();
+			word.set(tempString + "#" + fileName);
+			context.write(word, new IntWritable(1));
+			System.out.println("map:"+word);
 		}
 	}
 }
@@ -195,6 +176,14 @@ class InvertedIndexReducer extends Reducer<Text,IntWritable, Text, Text> {
 	static ArrayList<String> postingList = new ArrayList<String>();
 	private int fileCount = 0;
 	
+	public double round(double value,int scale,int roundingMode){
+		BigDecimal bdBigDecimal = new BigDecimal(value);
+		bdBigDecimal = bdBigDecimal.setScale(scale, roundingMode);
+		double d = bdBigDecimal.doubleValue();
+		bdBigDecimal = null;
+		return d;
+	}
+	
 	protected void reduce( Text key, Iterable<IntWritable> values, Context context )
 			throws IOException,InterruptedException {
 		
@@ -211,11 +200,10 @@ class InvertedIndexReducer extends Reducer<Text,IntWritable, Text, Text> {
 			int count = 0;
 			for(String p: postingList){
 				outBuilder.append(p);
-			//	outBuilder.append(";");
 				count += Integer.parseInt(p.substring(p.indexOf(":")+1, p.indexOf(";")).trim());
 			}
 			StringBuilder outputStringBuilder = new StringBuilder();
-			outputStringBuilder.append((float)((float)count/(float)fileCount) + "," + outBuilder);
+			outputStringBuilder.append(round((double)((double)count/(double)fileCount),2,BigDecimal.ROUND_DOWN) + "," + outBuilder);
 			if(count > 0)
 				context.write(currentItem, new Text(outputStringBuilder.toString()));
 			fileCount = 0;
@@ -224,20 +212,17 @@ class InvertedIndexReducer extends Reducer<Text,IntWritable, Text, Text> {
 		currentItem = new Text(word1);
 		postingList.add(word2.toString());
 	}
-	/*
-        cleanup函数一般是空的，但是这个算法中为了输出最后一个单词的posting，因此填写了cleanup
-        */
+	
 	public void cleanup(Context context) throws IOException,InterruptedException{
 		StringBuilder outBuilder = new StringBuilder();
 		int count = 0;
 		fileCount++;
 		for(String p : postingList){
 			outBuilder.append(p);
-		//	outBuilder.append(";");
 			count += Integer.parseInt(p.substring(p.indexOf(":")+1, p.indexOf(";")).trim());
 		}
 		StringBuilder outputStringBuilder = new StringBuilder();
-		outputStringBuilder.append((float)((float)count/(float)fileCount) + "," + outBuilder);
+		outputStringBuilder.append(round((double)((double)count/(double)fileCount),2,BigDecimal.ROUND_DOWN) + "," + outBuilder);
 		if(count > 0){
 			context.write(currentItem, new Text(outputStringBuilder.toString()));
 		}
@@ -248,10 +233,8 @@ public class InvertedIndexer {
 	public static void main(String[] args){
 		try {
 			Configuration conf = new Configuration();
-			DistributedCache.addCacheFile(new URI("hdfs://localhost:9000/user/xiaohei/stop_words.txt"), conf);
-			//URI是停词表在hdfs上的地址
-                      
-                        Job job = new Job(conf, "invert index");
+			@SuppressWarnings("deprecation")
+			Job job = new Job(conf);
 			job.setJarByClass(InvertedIndexer.class);
 			
 			job.setInputFormatClass(TextInputFormat.class);
@@ -302,7 +285,7 @@ hadoop fs -cat output/*
 ```
 
 ##inverted_index_term.jar文件下载：
-[inverted_index_term](http://pan.baidu.com/s/1kVvoZMR)
+[InvertedIndexer](http://pan.baidu.com/s/1bXQRkM)
 
 #参考资料
 [简书上一个相关的实验，但实现方式不一样](http://www.jianshu.com/p/5e059dbad553)

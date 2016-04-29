@@ -188,7 +188,7 @@ class InvertedIndexReducer extends Reducer<Text,IntWritable, Text, Text> {
 	
 	protected void reduce( Text key, Iterable<IntWritable> values, Context context )
 			throws IOException,InterruptedException {
-		
+		//最后一个词语由cleanup函数输出
 		int sum = 0;
 		word1.set(key.toString().split("#")[0]);
 		temp = key.toString().split("#")[1];
@@ -206,6 +206,7 @@ class InvertedIndexReducer extends Reducer<Text,IntWritable, Text, Text> {
 			}
 			StringBuilder outputStringBuilder = new StringBuilder();
 			outputStringBuilder.append(round((double)((double)count/(double)fileCount),2,BigDecimal.ROUND_DOWN) + "," + outBuilder);
+                       //round函数是自己定义的，为了把词频结果保留两位小数
 			if(count > 0)
 				context.write(currentItem, new Text(outputStringBuilder.toString()));
 			fileCount = 0;

@@ -225,7 +225,8 @@ class InvertedIndexReducer extends Reducer<Text,IntWritable, Text, Text> {
 			count += Integer.parseInt(p.substring(p.indexOf(":")+1, p.indexOf(";")).trim());
 		}
 		StringBuilder outputStringBuilder = new StringBuilder();
-		outputStringBuilder.append(round((double)((double)count/(double)fileCount),2,BigDecimal.ROUND_DOWN) + "," + outBuilder);
+		outputStringBuilder.append(round((double)((double)count/(double)fileCount)\
+                ,2,BigDecimal.ROUND_DOWN) + "," + outBuilder);
 		if(count > 0){
 			context.write(currentItem, new Text(outputStringBuilder.toString()));
 		}
